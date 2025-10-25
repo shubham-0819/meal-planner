@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Meal Plan</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 15px;
+            background: #f5f5f5;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #2c5f2d;
+            padding-bottom: 15px;
+        }
+        
+        h1 {
+            margin: 0 0 10px 0;
+            color: #2c5f2d;
+            font-size: 24px;
+        }
+        
+        .profile {
+            font-size: 12px;
+            color: #666;
+            margin: 5px 0;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .print-btn {
+            background: #2c5f2d;
+            color: white;
+        }
+        
+        .print-btn:hover {
+            background: #1e4620;
+        }
+        
+        .reset-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .reset-btn:hover {
+            background: #c82333;
+        }
+        
+        /* Desktop table view */
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            display: table;
+        }
+        
+        th {
+            background: #2c5f2d;
+            color: white;
+            padding: 12px 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            border: 1px solid #1e4620;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        td {
+            padding: 10px 8px;
+            border: 1px solid #ddd;
+            font-size: 13px;
+            vertical-align: top;
+        }
+        
+        td[contenteditable="true"] {
+            cursor: text;
+            transition: background 0.2s;
+            min-height: 60px;
+        }
+        
+        td[contenteditable="true"]:hover {
+            background: #fffef0;
+        }
+        
+        td[contenteditable="true"]:focus {
+            outline: 2px solid #2c5f2d;
+            background: #fffff0;
+        }
+        
+        .day-cell {
+            background: #f8f9fa;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        /* Mobile card view */
+        .mobile-view {
+            display: none;
+        }
+        
+        .day-card {
+            background: white;
+            border: 2px solid #2c5f2d;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .day-header {
+            background: #2c5f2d;
+            color: white;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .meal-item {
+            border-bottom: 1px solid #eee;
+            padding: 15px;
+        }
+        
+        .meal-item:last-child {
+            border-bottom: none;
+        }
+        
+        .meal-label {
+            font-weight: 600;
+            color: #2c5f2d;
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .meal-content {
+            font-size: 13px;
+            line-height: 1.6;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            cursor: text;
+            min-height: 50px;
+        }
+        
+        .meal-content[contenteditable="true"]:hover {
+            background: #fffef0;
+        }
+        
+        .meal-content[contenteditable="true"]:focus {
+            outline: 2px solid #2c5f2d;
+            background: #fffff0;
+        }
+        
+        .tips-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f7f0;
+            border-left: 4px solid #2c5f2d;
+            border-radius: 5px;
+        }
+
+       @media print {
+        .quick-tips {
+            display: none;
+        }
+       }
+        
+        .tips-section h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #2c5f2d;
+        }
+        
+        .tips-grid {
+            display: flex;
+            flex-direction: row;
+            gap: 100px;
+        }
+        
+        .tip-item {
+            margin: 5px 0;
+            font-size: 13px;
+        }
+        
+        .edit-indicator {
+            text-align: center;
+            background: #2c5f2d;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        
+        /* Tablet view */
+        @media (min-width: 600px) and (max-width: 1024px) {
+            .tips-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+        }
+        
+        /* Mobile view */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+                background: white;
+            }
+            
+            .container {
+                padding: 15px;
+                box-shadow: none;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            .profile {
+                font-size: 11px;
+            }
+            
+            table {
+                display: none;
+            }
+            
+            .mobile-view {
+                display: block;
+            }
+            
+            .controls {
+                position: sticky;
+                top: 0;
+                background: white;
+                z-index: 100;
+                padding: 10px 0;
+                margin: -15px -15px 15px -15px;
+                padding: 15px;
+                border-bottom: 2px solid #eee;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 13px;
+                flex: 1;
+            }
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                max-width: 100%;
+                box-shadow: none;
+                padding: 15mm;
+            }
+            
+            .controls, .edit-indicator {
+                display: none !important;
+            }
+            
+            .mobile-view {
+                display: none !important;
+            }
+            
+            table {
+                display: table !important;
+                page-break-inside: avoid;
+            }
+            
+            td[contenteditable="true"] {
+                cursor: default;
+            }
+            
+            th {
+                position: static;
+            }
+            
+            .day-card {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- <div class="controls">
+            <button class="btn print-btn" onclick="window.print()">🖨️ Print</button>
+            <button class="btn reset-btn" onclick="resetTable()">↺ Reset</button>
+        </div> -->
+        
+        
+        <div class="header">
+            <h1>🥗 7-Day Healthy Meal Plan</h1>
+            <div class="profile">27M | 5'7" | 72kg | IT Professional | New Delhi | Vegetarian</div>
+            <div class="profile">Daily Target: ~2000-2200 cal | Protein: 60-70g | Budget: ₹800-1200/week</div>
+        </div>
+        
+        <!-- Desktop Table View -->
+        <div class="table-container">
+            <table id="desktopTable">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">Day</th>
+                        <th style="width: 18%;">Breakfast (7-8 AM)</th>
+                        <th style="width: 18%;">Mid-Morning (11 AM)</th>
+                        <th style="width: 18%;">Lunch (1-2 PM)</th>
+                        <th style="width: 18%;">Evening (4-5 PM)</th>
+                        <th style="width: 18%;">Dinner (8-9 PM)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="day-cell">MON</td>
+                        <td contenteditable="true" data-day="MON" data-meal="breakfast">2 multigrain rotis + Vegetable poha<br>1 glass milk<br>1 banana</td>
+                        <td contenteditable="true" data-day="MON" data-meal="midmorning">Roasted peanuts/chana<br>Green tea</td>
+                        <td contenteditable="true" data-day="MON" data-meal="lunch">2-3 rotis + Dal (moong/arhar)<br>Mixed veg sabzi<br>Curd + Salad</td>
+                        <td contenteditable="true" data-day="MON" data-meal="evening">1 fruit (apple/orange)<br>5-6 almonds</td>
+                        <td contenteditable="true" data-day="MON" data-meal="dinner">2 rotis + Paneer bhurji (100g)<br>Sautéed vegetables<br>Light dal/soup</td>
+                    </tr>
+                    <tr>
+                        <td class="day-cell">TUE</td>
+                        <td contenteditable="true" data-day="TUE" data-meal="breakfast">2 besan chillas<br>Green chutney<br>Buttermilk</td>
+                        <td contenteditable="true" data-day="TUE" data-meal="midmorning">1 fruit<br>Handful of nuts</td>
+                        <td contenteditable="true" data-day="TUE" data-meal="lunch">2-3 rotis + Rajma curry<br>Mixed veg sabzi<br>Salad + Curd</td>
+                        <td contenteditable="true" data-day="TUE" data-meal="evening">Roasted makhana<br>Green tea</td>
+                        <td contenteditable="true" data-day="TUE" data-meal="dinner">Vegetable khichdi<br>Curd<br>Papad + Pickle</td>
+                    </tr>
+                    <tr>
+                        <td class="day-cell">WED</td>
+                        <td contenteditable="true" data-day="WED" data-meal="breakfast">Oats with milk + nuts<br>1 banana<br>Green tea</td>
+                        <td contenteditable="true" data-day="WED" data-meal="midmorning">Roasted chana<br>1 fruit</td>
+                        <td contenteditable="true" data-day="WED" data-meal="lunch">2-3 rotis + Chole<br>Seasonal sabzi<br>Salad + Curd</td>
+                        <td contenteditable="true" data-day="WED" data-meal="evening">Sprouts chaat with lemon</td>
+                        <td contenteditable="true" data-day="WED" data-meal="dinner">2 rotis + Palak paneer<br>Dal<br>Raita</td>
+                    </tr>
+                    <tr>
+                        <td class="day-cell">THU</td>
+                        <td contenteditable="true" data-day="THU" data-meal="breakfast">Vegetable upma<br>Curd<br>1 banana</td>
+                        <td contenteditable="true" data-day="THU" data-meal="midmorning">Mixed nuts<br>Green tea</td>
+                        <td contenteditable="true" data-day="THU" data-meal="lunch">2-3 rotis + Mix dal<br>Bhindi/Aloo sabzi<br>Salad + Buttermilk</td>
+                        <td contenteditable="true" data-day="THU" data-meal="evening">Fruit chaat</td>
+                        <td contenteditable="true" data-day="THU" data-meal="dinner">Vegetable pulao<br>Raita<br>Dal + Papad</td>
+                    </tr>
+                    <tr>
+                        <td class="day-cell">FRI</td>
+                        <td contenteditable="true" data-day="FRI" data-meal="breakfast">2 besan chillas<br>Green chutney<br>Milk</td>
+                        <td contenteditable="true" data-day="FRI" data-meal="midmorning">1 fruit<br>Roasted peanuts</td>
+                        <td contenteditable="true" data-day="FRI" data-meal="lunch">2-3 rotis + Rajma<br>Mixed veg<br>Curd + Salad</td>
+                        <td contenteditable="true" data-day="FRI" data-meal="evening">Roasted makhana<br>Tea</td>
+                        <td contenteditable="true" data-day="FRI" data-meal="dinner">2 rotis + Mushroom/Soya curry<br>Seasonal sabzi<br>Light soup</td>
+                    </tr>
+                    <tr>
+                        <td class="day-cell">SAT</td>
+                        <td contenteditable="true" data-day="SAT" data-meal="breakfast">Dalia with vegetables<br>Curd<br>1 fruit</td>
+                        <td contenteditable="true" data-day="SAT" data-meal="midmorning">Nuts<br>Green tea</td>
+                        <td contenteditable="true" data-day="SAT" data-meal="lunch">2-3 rotis + Sambhar<br>Veg sabzi<br>Curd + Salad</td>
+                        <td contenteditable="true" data-day="SAT" data-meal="evening">Sprouts salad with lemon</td>
+                        <td contenteditable="true" data-day="SAT" data-meal="dinner">1-2 stuffed parathas<br>Curd<br>Mixed veg sabzi<br>Light dal</td>
+                    </tr>
+                    <tr>
+                        <td class="day-cell">SUN</td>
+                        <td contenteditable="true" data-day="SUN" data-meal="breakfast">Oats porridge with fruits & honey<br>Milk/Curd</td>
+                        <td contenteditable="true" data-day="SUN" data-meal="midmorning">Seasonal fruit<br>Nuts</td>
+                        <td contenteditable="true" data-day="SUN" data-meal="lunch">Choice: Chole-rice / Rajma-roti / Chana masala with roti<br>Salad + Curd</td>
+                        <td contenteditable="true" data-day="SUN" data-meal="evening">Healthy snack of choice</td>
+                        <td contenteditable="true" data-day="SUN" data-meal="dinner">Light: Khichdi or Soup with roti<br>Curd</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Mobile Card View -->
+        <div class="mobile-view" id="mobileView">
+            <!-- Cards will be generated by JavaScript -->
+        </div>
+        
+        <div class="tips-section quick-tips">
+            <h3>💡 Quick Tips for Success</h3>
+            <div class="tips-grid">
+                <div>
+                    <div class="tip-item">✅ <strong>Hydration:</strong> 8-10 glasses water daily</div>
+                    <div class="tip-item">✅ <strong>Timing:</strong> Dinner by 8:30 PM</div>
+                    <div class="tip-item">✅ <strong>Meal Prep:</strong> Cook dal/sabzi in batches on Sunday</div>
+                </div>
+                <div>
+                    <div class="tip-item">✅ <strong>Portions:</strong> 2-3 rotis per meal ideal</div>
+                    <div class="tip-item">✅ <strong>Flexibility:</strong> Swap similar items freely</div>
+                    <div class="tip-item">✅ <strong>Shopping:</strong> Buy seasonal vegetables to save money</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tips-section" style="margin-top: 15px;">
+            <h3>🛒 Weekly Shopping List (₹800-1200)</h3>
+            <div class="tips-grid">
+                <div>
+                    <div class="tip-item"><strong>Staples:</strong> Atta, rice, dal (moong, arhar, chana), besan, poha, dalia</div>
+                    <div class="tip-item"><strong>Vegetables:</strong> Seasonal picks (₹300-400) - spinach, tomato, onion, potato, cauliflower, beans, bhindi</div>
+                </div>
+                <div>
+                    <div class="tip-item"><strong>Protein:</strong> Paneer (200g), curd (1kg), milk</div>
+                    <div class="tip-item"><strong>Snacks:</strong> Roasted chana, peanuts, makhana, almonds</div>
+                    <div class="tip-item"><strong>Fruits:</strong> Banana, apple, seasonal fruits (₹200-300)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const mealLabels = {
+            breakfast: 'Breakfast (7-8 AM)',
+            midmorning: 'Mid-Morning (11 AM)',
+            lunch: 'Lunch (1-2 PM)',
+            evening: 'Evening (4-5 PM)',
+            dinner: 'Dinner (8-9 PM)'
+        };
+        
+        const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+        const dayNames = {
+            'MON': 'Monday',
+            'TUE': 'Tuesday',
+            'WED': 'Wednesday',
+            'THU': 'Thursday',
+            'FRI': 'Friday',
+            'SAT': 'Saturday',
+            'SUN': 'Sunday'
+        };
+        
+        // Store original content
+        const originalContent = {};
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Store original desktop table content
+            const editableCells = document.querySelectorAll('#desktopTable td[contenteditable="true"]');
+            editableCells.forEach((cell) => {
+                const key = cell.dataset.day + '-' + cell.dataset.meal;
+                originalContent[key] = cell.innerHTML;
+            });
+            
+            // Generate mobile view
+            generateMobileView();
+            
+            // Sync edits between desktop and mobile views
+            document.addEventListener('input', syncViews);
+        });
+        
+        function generateMobileView() {
+            const mobileContainer = document.getElementById('mobileView');
+            mobileContainer.innerHTML = '';
+            
+            days.forEach(day => {
+                const card = document.createElement('div');
+                card.className = 'day-card';
+                
+                let cardHTML = `<div class="day-header">${dayNames[day]}</div>`;
+                
+                Object.keys(mealLabels).forEach(meal => {
+                    const desktopCell = document.querySelector(`td[data-day="${day}"][data-meal="${meal}"]`);
+                    const content = desktopCell ? desktopCell.innerHTML : '';
+                    
+                    cardHTML += `
+                        <div class="meal-item">
+                            <span class="meal-label">${mealLabels[meal]}</span>
+                            <div class="meal-content" contenteditable="true" data-day="${day}" data-meal="${meal}">${content}</div>
+                        </div>
+                    `;
+                });
+                
+                card.innerHTML = cardHTML;
+                mobileContainer.appendChild(card);
+            });
+        }
+        
+        function syncViews(e) {
+            if (e.target.contentEditable === 'true' && e.target.dataset.day && e.target.dataset.meal) {
+                const day = e.target.dataset.day;
+                const meal = e.target.dataset.meal;
+                const content = e.target.innerHTML;
+                
+                // Update all matching cells
+                document.querySelectorAll(`[data-day="${day}"][data-meal="${meal}"]`).forEach(cell => {
+                    if (cell !== e.target) {
+                        cell.innerHTML = content;
+                    }
+                });
+            }
+        }
+        
+        function resetTable() {
+            if (confirm('Are you sure you want to reset all changes to the original meal plan?')) {
+                Object.keys(originalContent).forEach(key => {
+                    const [day, meal] = key.split('-');
+                    document.querySelectorAll(`[data-day="${day}"][data-meal="${meal}"]`).forEach(cell => {
+                        cell.innerHTML = originalContent[key];
+                    });
+                });
+                alert('Meal plan reset to original! ✅');
+            }
+        }
+        
+        // Preserve formatting when pasting
+        document.addEventListener('paste', function(e) {
+            if (e.target.contentEditable === 'true') {
+                e.preventDefault();
+                const text = e.clipboardData.getData('text/plain');
+                document.execCommand('insertText', false, text);
+            }
+        });
+    </script>
+</body>
+</html>
